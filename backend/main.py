@@ -1,10 +1,6 @@
-
 import os
 import sqlite3
 from pathlib import Path
-from backend.teachers import register_teacher, get_teachers
-from backend.courses import register_course, get_courses
-from backend.schedules import register_schedule, get_schedules
 
 import click
 from dotenv import load_dotenv
@@ -18,20 +14,30 @@ from flask_login import (
 )
 from flask_wtf.csrf import CSRFProtect, generate_csrf
 
-from backend.database import init_database
-from backend.functions import (
-    register_student,
-    register_attendance,
-    get_report,
+from backend.attendance import (
+    register_course_attendance,
+    get_available_courses,
 )
+from backend.courses import register_course, get_courses
+from backend.database import init_database
+from backend.enrollments import (
+    get_students,
+    register_enrollment,
+    get_enrollments,
+)
+from backend.functions import register_student
+from backend.reports import (
+    get_individual_report,
+    get_general_report,
+)
+from backend.schedules import register_schedule, get_schedules
 from backend.security import (
     authenticate_user,
     create_user,
     load_user,
     role_required,
 )
-
-
+from backend.teachers import register_teacher, get_teachers
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
@@ -175,39 +181,44 @@ def students():
     return jsonify(result), status
 
 
-# Registrar asistencia
+# Registrar asistencia por curso
 @app.route("/api/attendance", methods=["POST"])
-@role_required("admin")
+@login_required
 def attendance():
     data = request.get_json(silent=True)
 
-    if not isinstance(data, dict):
-        return jsonify({
-            "success": False,
-            "message": "Datos invalidos."
-        }), 400
+    result, status = register_course_attendance(
+        data,
+        current_user.id,
+        current_user.role,
+    )
 
-    dni = data.get("dni")
-    status = data.get("status")
-
-    if not isinstance(dni, str) or status not in (
-        "Presente", "Tardanza", "Ausente"
-    ):
-        return jsonify({
-            "success": False,
-            "message": "Datos de asistencia invalidos."
-        }), 400
-
-    result, status_code = register_attendance(data)
-
-    return jsonify(result), status_code
+    return jsonify(result), status
 
 
-# Consultar informe
+# Informe individual
 @app.route("/api/reports/<dni>", methods=["GET"])
-@role_required("admin")
+@login_required
 def reports(dni):
-    return jsonify(get_report(dni))
+    result, status = get_individual_report(
+        dni,
+        current_user.id,
+        current_user.role,
+    )
+
+    return jsonify(result), status
+
+
+# Informe general
+@app.route("/api/reports/general", methods=["GET"])
+@login_required
+def general_report():
+    result, status = get_general_report(
+        current_user.id,
+        current_user.role,
+    )
+
+    return jsonify(result), status
 
 
 # Crear administrador
@@ -226,7 +237,6 @@ def create_admin(username, password):
         click.echo(str(error))
 
 
-
 # Registrar docente
 @app.route("/api/teachers", methods=["POST"])
 @role_required("admin")
@@ -242,7 +252,6 @@ def teachers():
 @role_required("admin")
 def teachers_list():
     return jsonify(get_teachers())
-
 
 
 # Registrar curso
@@ -277,6 +286,42 @@ def schedules():
 @role_required("admin")
 def schedules_list():
     return jsonify(get_schedules())
+
+
+# Listar alumnos
+@app.route("/api/students", methods=["GET"])
+@role_required("admin")
+def students_list():
+    return jsonify(get_students())
+
+
+# Registrar inscripcion
+@app.route("/api/enrollments", methods=["POST"])
+@role_required("admin")
+def enrollments():
+    data = request.get_json(silent=True)
+    result, status = register_enrollment(data)
+
+    return jsonify(result), status
+
+
+# Listar inscripciones
+@app.route("/api/enrollments", methods=["GET"])
+@role_required("admin")
+def enrollments_list():
+    return jsonify(get_enrollments())
+
+
+# Consultar cursos disponibles segun el usuario
+@app.route("/api/available-courses", methods=["GET"])
+@login_required
+def available_courses():
+    courses = get_available_courses(
+        current_user.id,
+        current_user.role,
+    )
+
+    return jsonify(courses)
 
 
 if __name__ == "__main__":

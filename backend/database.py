@@ -61,7 +61,6 @@ def init_database():
         )
     """)
 
-
     # Tabla de cursos
     connection.execute("""
         CREATE TABLE IF NOT EXISTS courses (
@@ -78,7 +77,6 @@ def init_database():
         )
     """)
 
-  
     # Tabla de horarios
     connection.execute("""
         CREATE TABLE IF NOT EXISTS schedules (
@@ -100,6 +98,50 @@ def init_database():
             UNIQUE (course_id, day, start_time),
             FOREIGN KEY (course_id) REFERENCES courses(id)
         )
+    """)
+
+    # Tabla de inscripciones
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS enrollments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            course_id INTEGER NOT NULL,
+            enrollment_date TEXT NOT NULL
+                DEFAULT CURRENT_DATE,
+            UNIQUE (student_id, course_id),
+            FOREIGN KEY (student_id) REFERENCES students(id),
+            FOREIGN KEY (course_id) REFERENCES courses(id)
+        )
+    """)
+
+    # Actualizar estructura de asistencias
+    columns = {
+        row["name"]
+        for row in connection.execute(
+            "PRAGMA table_info(attendance)"
+        ).fetchall()
+    }
+
+    if "course_id" not in columns:
+        connection.execute("""
+            ALTER TABLE attendance
+            ADD COLUMN course_id INTEGER
+            REFERENCES courses(id)
+        """)
+
+    if "registered_by" not in columns:
+        connection.execute("""
+            ALTER TABLE attendance
+            ADD COLUMN registered_by INTEGER
+            REFERENCES users(id)
+        """)
+
+    # Evitar asistencias duplicadas por alumno, curso y fecha
+    connection.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS
+        unique_attendance_course_date
+        ON attendance (student_id, course_id, date)
+        WHERE course_id IS NOT NULL
     """)
 
     connection.commit()

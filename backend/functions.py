@@ -50,7 +50,7 @@ def register_student(data):
         return {
             "success": True,
             "message": "Alumno registrado correctamente."
-        }, 200
+        }, 201
 
     except sqlite3.IntegrityError:
         return {

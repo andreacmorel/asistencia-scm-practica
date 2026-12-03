@@ -1,14 +1,21 @@
-
 const API = "/api";
 
+// ==========================================
+// CONFIGURACION Y FUNCIONES GENERALES
+// ==========================================
 
-// Solicitudes seguras
 async function secureFetch(url, options = {}) {
 
     const method = (options.method || "GET").toUpperCase();
 
     if (method !== "GET" && method !== "HEAD") {
+
         const response = await fetch("/api/csrf");
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
         const token = await response.json();
 
         options.headers = {
@@ -28,339 +35,274 @@ async function secureFetch(url, options = {}) {
 }
 
 
-// Procesar respuestas del servidor
 async function readResponse(response) {
 
-    const contentType = response.headers.get("content-type") || "";
+    const contentType =
+        response.headers.get("content-type") || "";
 
     if (!contentType.includes("application/json")) {
-        throw new Error(`Error del servidor: HTTP ${response.status}`);
+
+        throw new Error(
+            `Error del servidor: HTTP ${response.status}`
+        );
     }
 
     return await response.json();
 }
 
 
-// Mostrar mensajes
 function showMessage(message, success = true) {
 
     const element = document.getElementById("message");
 
     element.textContent = message;
     element.hidden = false;
-    element.style.background = success ? "#dcfce7" : "#fee2e2";
-    element.style.color = success ? "#166534" : "#991b1b";
+
+    element.style.background =
+        success ? "#dcfce7" : "#fee2e2";
+
+    element.style.color =
+        success ? "#166534" : "#991b1b";
 }
 
 
-// Registrar alumno
+async function getData(endpoint) {
+
+    const response = await secureFetch(`${API}${endpoint}`);
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    return await readResponse(response);
+}
+
+
+async function postData(endpoint, data) {
+
+    const response = await secureFetch(`${API}${endpoint}`, {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(data)
+    });
+
+    return await readResponse(response);
+}
+
+
+function appendTableRow(body, values) {
+
+    const row = document.createElement("tr");
+
+    values.forEach(value => {
+
+        const cell = document.createElement("td");
+
+        cell.textContent = value;
+
+        row.appendChild(cell);
+    });
+
+    body.appendChild(row);
+}
+
+
+function fillSelect(id, records, placeholder, getLabel) {
+
+    const select = document.getElementById(id);
+
+    select.replaceChildren();
+
+    const defaultOption = document.createElement("option");
+
+    defaultOption.value = "";
+    defaultOption.textContent = placeholder;
+
+    select.appendChild(defaultOption);
+
+    records.forEach(record => {
+
+        const option = document.createElement("option");
+
+        option.value = record.id;
+        option.textContent = getLabel(record);
+
+        select.appendChild(option);
+    });
+}
+
+
+// ==========================================
+// MODULO DE ALUMNOS
+// ==========================================
+
 async function registerStudent(event) {
 
     event.preventDefault();
 
     const student = {
+
         name: document.getElementById("name").value,
+
         surname: document.getElementById("surname").value,
+
         dni: document.getElementById("studentDni").value
     };
 
     try {
-        const response = await secureFetch(`${API}/students`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(student)
-        });
 
-        const result = await readResponse(response);
+        const result = await postData("/students", student);
 
         showMessage(result.message, result.success);
 
         if (result.success) {
+
             document.getElementById("studentForm").reset();
+
+            await loadStudentOptions();
         }
 
     } catch (error) {
-        console.error(error);
-        showMessage("Error al registrar alumno: " + error.message, false);
-    }
-}
 
-
-// Registrar docente
-async function registerTeacher(event) {
-
-    event.preventDefault();
-
-    const data = {
-        name: document.getElementById("teacherName").value,
-        surname: document.getElementById("teacherSurname").value,
-        dni: document.getElementById("teacherDni").value,
-        username: document.getElementById("teacherUsername").value,
-        password: document.getElementById("teacherPassword").value
-    };
-
-    try {
-        const response = await secureFetch(`${API}/teachers`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(data)
-        });
-
-        const result = await readResponse(response);
-
-        showMessage(result.message, result.success);
-
-        if (result.success) {
-            document.getElementById("teacherForm").reset();
-            await loadTeachers();
-            await loadTeacherOptions();
-        }
-
-    } catch (error) {
-        console.error("Error al registrar docente:", error);
-        showMessage("Error al registrar docente: " + error.message, false);
-    }
-}
-
-
-// Listar docentes
-async function loadTeachers() {
-
-    try {
-        const response = await secureFetch(`${API}/teachers`);
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const teachers = await readResponse(response);
-        const body = document.getElementById("teacherBody");
-
-        body.replaceChildren();
-
-        teachers.forEach(teacher => {
-
-            const row = document.createElement("tr");
-
-            const values = [
-                teacher.name,
-                teacher.surname,
-                teacher.dni,
-                teacher.username
-            ];
-
-            values.forEach(value => {
-                const cell = document.createElement("td");
-
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
-
-            body.appendChild(row);
-        });
-
-    } catch (error) {
-        console.error(error);
-        showMessage("Error al consultar docentes: " + error.message, false);
-    }
-}
-
-
-// Registrar asistencia
-async function registerAttendance(event) {
-
-    event.preventDefault();
-
-    const attendance = {
-        dni: document.getElementById("attendanceDni").value,
-        status: document.getElementById("status").value
-    };
-
-    try {
-        const response = await secureFetch(`${API}/attendance`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(attendance)
-        });
-
-        const result = await readResponse(response);
-
-        showMessage(result.message, result.success);
-
-        if (result.success) {
-            document.getElementById("attendanceForm").reset();
-        }
-
-    } catch (error) {
-        console.error(error);
-        showMessage("Error al registrar asistencia: " + error.message, false);
-    }
-}
-
-
-// Consultar informe individual
-async function getReport(event) {
-
-    event.preventDefault();
-
-    const dni = document.getElementById("reportDni").value;
-    const table = document.getElementById("reportTable");
-    const tbody = table.querySelector("tbody");
-
-    tbody.replaceChildren();
-    table.hidden = true;
-
-    try {
-        const response = await secureFetch(
-            `${API}/reports/${encodeURIComponent(dni)}`
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const records = await readResponse(response);
-
-        if (records.length === 0) {
-            showMessage("No se encontraron registros.", false);
-            return;
-        }
-
-        records.forEach(record => {
-
-            const row = document.createElement("tr");
-
-            const values = [
-                `${record.name} ${record.surname}`,
-                record.dni,
-                record.date,
-                record.time,
-                record.status
-            ];
-
-            values.forEach((value, index) => {
-
-                const cell = document.createElement("td");
-
-                cell.textContent = value;
-
-                if (index === 4) {
-                    cell.className = record.status.toLowerCase();
-                }
-
-                row.appendChild(cell);
-            });
-
-            tbody.appendChild(row);
-        });
-
-        table.hidden = false;
-
-        showMessage("Informe generado correctamente.");
-
-    } catch (error) {
-        console.error(error);
-        showMessage("Error al consultar informe: " + error.message, false);
-    }
-}
-
-
-// Mostrar usuario actual
-async function showCurrentUser() {
-
-    try {
-        const response = await secureFetch(`${API}/me`);
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const user = await readResponse(response);
-
-        const role = user.role === "admin"
-            ? "Administrador"
-            : "Docente";
-
-        document.getElementById("currentUser").textContent =
-            `${user.username} | ${role}`;
-
-        if (user.role !== "admin") {
-
-            [
-                "studentForm",
-                "teacherForm",
-                "courseForm",
-                "scheduleForm",
-                "attendanceForm",
-                "reportForm"
-            ].forEach(id => {
-                document.getElementById(id)
-                    .closest("section").hidden = true;
-            });
-
-        } else {
-
-            document.getElementById("scheduleSection")
-                .hidden = false;
-
-            await loadTeachers();
-            await loadTeacherOptions();
-            await loadCourses();
-            await loadCourseOptions();
-            await loadSchedules();
-
-        }
-
-    } catch (error) {
         console.error(error);
 
         showMessage(
-            "Error al consultar usuario: " + error.message,
+            "Error al registrar alumno: " + error.message,
             false
         );
     }
 }
 
 
-// Cargar docentes para asignar a cursos
-async function loadTeacherOptions() {
+async function loadStudentOptions() {
 
     try {
-        const response = await secureFetch(`${API}/teachers`);
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+        const students = await getData("/students");
+
+        fillSelect(
+            "enrollmentStudent",
+            students,
+            "Seleccione un alumno",
+            student =>
+                `${student.name} ${student.surname} - ${student.dni}`
+        );
+
+        updateEnrollmentButton();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al cargar alumnos: " + error.message,
+            false
+        );
+    }
+}
+
+
+// ==========================================
+// MODULO DE DOCENTES
+// ==========================================
+
+async function registerTeacher(event) {
+
+    event.preventDefault();
+
+    const data = {
+
+        name: document.getElementById("teacherName").value,
+
+        surname: document.getElementById("teacherSurname").value,
+
+        dni: document.getElementById("teacherDni").value,
+
+        username: document.getElementById("teacherUsername").value,
+
+        password: document.getElementById("teacherPassword").value
+    };
+
+    try {
+
+        const result = await postData("/teachers", data);
+
+        showMessage(result.message, result.success);
+
+        if (result.success) {
+
+            document.getElementById("teacherForm").reset();
+
+            await loadTeachers();
+            await loadTeacherOptions();
         }
 
-        const teachers = await readResponse(response);
-        const select = document.getElementById("courseTeacher");
+    } catch (error) {
 
-        select.replaceChildren();
+        console.error(error);
 
-        const defaultOption = document.createElement("option");
-        defaultOption.value = "";
-        defaultOption.textContent = "Seleccione un docente";
+        showMessage(
+            "Error al registrar docente: " + error.message,
+            false
+        );
+    }
+}
 
-        select.appendChild(defaultOption);
+
+async function loadTeachers() {
+
+    try {
+
+        const teachers = await getData("/teachers");
+
+        const body = document.getElementById("teacherBody");
+
+        body.replaceChildren();
 
         teachers.forEach(teacher => {
 
-            const option = document.createElement("option");
-
-            option.value = teacher.id;
-            option.textContent =
-                `${teacher.name} ${teacher.surname}`;
-
-            select.appendChild(option);
+            appendTableRow(body, [
+                teacher.name,
+                teacher.surname,
+                teacher.dni,
+                teacher.username
+            ]);
         });
 
     } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al consultar docentes: " + error.message,
+            false
+        );
+    }
+}
+
+
+async function loadTeacherOptions() {
+
+    try {
+
+        const teachers = await getData("/teachers");
+
+        fillSelect(
+            "courseTeacher",
+            teachers,
+            "Seleccione un docente",
+            teacher => `${teacher.name} ${teacher.surname}`
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
         showMessage(
             "Error al cargar docentes: " + error.message,
             false
@@ -369,42 +311,47 @@ async function loadTeacherOptions() {
 }
 
 
-// Registrar curso
+// ==========================================
+// MODULO DE CURSOS
+// ==========================================
+
 async function registerCourse(event) {
 
     event.preventDefault();
 
     const data = {
+
         name: document.getElementById("courseName").value,
+
         division: document.getElementById("courseDivision").value,
+
         teacher_id: Number(
             document.getElementById("courseTeacher").value
         ),
+
         absence_limit: Number(
             document.getElementById("absenceLimit").value
         )
     };
 
     try {
-        const response = await secureFetch(`${API}/courses`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(data)
-        });
 
-        const result = await readResponse(response);
+        const result = await postData("/courses", data);
 
         showMessage(result.message, result.success);
 
         if (result.success) {
+
             document.getElementById("courseForm").reset();
+
             await loadCourses();
             await loadCourseOptions();
+            await loadEnrollmentCourses();
+            await loadAttendanceCourses();
         }
 
     } catch (error) {
+
         console.error(error);
 
         showMessage(
@@ -415,45 +362,34 @@ async function registerCourse(event) {
 }
 
 
-// Listar cursos registrados
 async function loadCourses() {
 
     try {
-        const response = await secureFetch(`${API}/courses`);
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
+        const courses = await getData("/courses");
 
-        const courses = await readResponse(response);
         const body = document.getElementById("courseBody");
 
         body.replaceChildren();
 
         courses.forEach(course => {
 
-            const row = document.createElement("tr");
+            appendTableRow(body, [
 
-            const values = [
                 course.name,
+
                 course.division,
+
                 `${course.teacher_name} ${course.teacher_surname}`,
+
                 course.absence_limit,
+
                 course.active === 1 ? "Activo" : "Inactivo"
-            ];
-
-            values.forEach(value => {
-
-                const cell = document.createElement("td");
-
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
-
-            body.appendChild(row);
+            ]);
         });
 
     } catch (error) {
+
         console.error(error);
 
         showMessage(
@@ -463,44 +399,38 @@ async function loadCourses() {
     }
 }
 
-// Cargar cursos disponibles
+
+// ==========================================
+// MODULO DE HORARIOS
+// ==========================================
+
 async function loadCourseOptions() {
 
+    const button = document.querySelector(
+        "#scheduleForm button[type='submit']"
+    );
+
+    button.disabled = true;
+
     try {
-        const response = await secureFetch(`${API}/courses`);
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
+        const courses = await getData("/courses");
 
-        const courses = await readResponse(response);
-        const select = document.getElementById("scheduleCourse");
+        const activeCourses = courses.filter(
+            course => course.active === 1
+        );
 
-        select.replaceChildren();
+        fillSelect(
+            "scheduleCourse",
+            activeCourses,
+            "Seleccione un curso",
+            course => `${course.name} - ${course.division}`
+        );
 
-        const defaultOption = document.createElement("option");
-        defaultOption.value = "";
-        defaultOption.textContent = "Seleccione un curso";
-
-        select.appendChild(defaultOption);
-
-        courses.filter(course => course.active === 1)
-            .forEach(course => {
-
-                const option = document.createElement("option");
-
-                option.value = course.id;
-                option.textContent =
-                    `${course.name} - ${course.division}`;
-
-                select.appendChild(option);
-            });
-
-        document.querySelector(
-            "#scheduleForm button[type='submit']"
-        ).disabled = select.options.length <= 1;
+        button.disabled = activeCourses.length === 0;
 
     } catch (error) {
+
         console.error(error);
 
         showMessage(
@@ -511,39 +441,38 @@ async function loadCourseOptions() {
 }
 
 
-// Registrar horario
 async function registerSchedule(event) {
 
     event.preventDefault();
 
     const data = {
+
         course_id: Number(
             document.getElementById("scheduleCourse").value
         ),
+
         day: document.getElementById("scheduleDay").value,
+
         start_time: document.getElementById("startTime").value,
+
         end_time: document.getElementById("endTime").value
     };
 
     try {
-        const response = await secureFetch(`${API}/schedules`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(data)
-        });
 
-        const result = await readResponse(response);
+        const result = await postData("/schedules", data);
 
         showMessage(result.message, result.success);
 
         if (result.success) {
+
             document.getElementById("scheduleForm").reset();
+
             await loadSchedules();
         }
 
     } catch (error) {
+
         console.error(error);
 
         showMessage(
@@ -554,46 +483,36 @@ async function registerSchedule(event) {
 }
 
 
-// Listar horarios
 async function loadSchedules() {
 
     try {
-        const response = await secureFetch(`${API}/schedules`);
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
+        const schedules = await getData("/schedules");
 
-        const schedules = await readResponse(response);
         const body = document.getElementById("scheduleBody");
 
         body.replaceChildren();
 
         schedules.forEach(schedule => {
 
-            const row = document.createElement("tr");
+            appendTableRow(body, [
 
-            const values = [
                 schedule.course_name,
+
                 schedule.division,
+
                 `${schedule.teacher_name} ${schedule.teacher_surname}`,
+
                 schedule.day,
+
                 schedule.start_time,
+
                 schedule.end_time
-            ];
-
-            values.forEach(value => {
-
-                const cell = document.createElement("td");
-
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
-
-            body.appendChild(row);
+            ]);
         });
 
     } catch (error) {
+
         console.error(error);
 
         showMessage(
@@ -604,29 +523,659 @@ async function loadSchedules() {
 }
 
 
+// ==========================================
+// MODULO DE INSCRIPCIONES
+// ==========================================
 
-// Cerrar sesion
-async function logout() {
+async function loadEnrollmentCourses() {
 
     try {
-        const response = await secureFetch(`${API}/logout`, {
-            method: "POST"
-        });
 
-        if (response.ok) {
-            window.location.href = "/login";
-        } else {
-            throw new Error(`HTTP ${response.status}`);
-        }
+        const courses = await getData("/courses");
+
+        const activeCourses = courses.filter(
+            course => course.active === 1
+        );
+
+        fillSelect(
+            "enrollmentCourse",
+            activeCourses,
+            "Seleccione un curso",
+            course => `${course.name} - ${course.division}`
+        );
+
+        updateEnrollmentButton();
 
     } catch (error) {
+
         console.error(error);
-        showMessage("Error al cerrar sesion: " + error.message, false);
+
+        showMessage(
+            "Error al cargar cursos: " + error.message,
+            false
+        );
     }
 }
 
 
-// Eventos de los formularios
+function updateEnrollmentButton() {
+
+    const student =
+        document.getElementById("enrollmentStudent");
+
+    const course =
+        document.getElementById("enrollmentCourse");
+
+    const button = document.querySelector(
+        "#enrollmentForm button[type='submit']"
+    );
+
+    button.disabled = !student.value || !course.value;
+}
+
+
+async function registerEnrollment(event) {
+
+    event.preventDefault();
+
+    const data = {
+
+        student_id: Number(
+            document.getElementById("enrollmentStudent").value
+        ),
+
+        course_id: Number(
+            document.getElementById("enrollmentCourse").value
+        )
+    };
+
+    try {
+
+        const result = await postData("/enrollments", data);
+
+        showMessage(result.message, result.success);
+
+        if (result.success) {
+
+            document.getElementById("enrollmentForm").reset();
+
+            updateEnrollmentButton();
+
+            await loadEnrollments();
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al inscribir alumno: " + error.message,
+            false
+        );
+    }
+}
+
+
+async function loadEnrollments() {
+
+    try {
+
+        const enrollments = await getData("/enrollments");
+
+        const body = document.getElementById("enrollmentBody");
+
+        body.replaceChildren();
+
+        enrollments.forEach(enrollment => {
+
+            appendTableRow(body, [
+
+                `${enrollment.student_name} ${enrollment.student_surname}`,
+
+                enrollment.dni,
+
+                enrollment.course_name,
+
+                enrollment.division,
+
+                enrollment.enrollment_date
+            ]);
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al consultar inscripciones: " + error.message,
+            false
+        );
+    }
+}
+
+
+// ==========================================
+// MODULO DE ASISTENCIAS
+// ==========================================
+
+async function loadAttendanceCourses() {
+
+    const button = document.querySelector(
+        "#attendanceForm button[type='submit']"
+    );
+
+    button.disabled = true;
+
+    fillSelect(
+        "attendanceCourse",
+        [],
+        "Seleccione un curso",
+        course => course.name
+    );
+
+    try {
+
+        const courses = await getData("/available-courses");
+
+        fillSelect(
+            "attendanceCourse",
+            courses,
+            "Seleccione un curso",
+            course => `${course.name} - ${course.division}`
+        );
+
+        button.disabled = courses.length === 0;
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al cargar cursos disponibles: " + error.message,
+            false
+        );
+    }
+}
+
+
+async function registerAttendance(event) {
+
+    event.preventDefault();
+
+    document.getElementById("absenceResult").hidden = true;
+
+    const attendance = {
+
+        dni: document.getElementById("attendanceDni").value,
+
+        course_id: Number(
+            document.getElementById("attendanceCourse").value
+        ),
+
+        status: document.getElementById("status").value
+    };
+
+    try {
+
+        const result = await postData(
+            "/attendance",
+            attendance
+        );
+
+        showMessage(result.message, result.success);
+
+        if (result.success) {
+
+            showAbsenceResult(result);
+
+            document.getElementById("attendanceDni").value = "";
+
+            document.getElementById("status").value = "Presente";
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al registrar asistencia: " + error.message,
+            false
+        );
+    }
+}
+
+
+// ==========================================
+// CONTROL DEL LIMITE DE FALTAS
+// ==========================================
+
+function showAbsenceResult(result) {
+
+    const container =
+        document.getElementById("absenceResult");
+
+    const count =
+        document.getElementById("absenceCount");
+
+    const status =
+        document.getElementById("absenceStatus");
+
+    count.textContent =
+        `Faltas acumuladas: ${result.absences} de ${result.absence_limit}`;
+
+    if (result.limit_exceeded) {
+
+        status.textContent =
+            "El alumno superó el límite de faltas.";
+
+        status.style.color = "#991b1b";
+
+        container.style.background = "#fee2e2";
+
+    } else if (result.limit_reached) {
+
+        status.textContent =
+            "El alumno alcanzó el límite de faltas.";
+
+        status.style.color = "#92400e";
+
+        container.style.background = "#fef3c7";
+
+    } else {
+
+        status.textContent =
+            "El alumno se encuentra dentro del límite.";
+
+        status.style.color = "#166534";
+
+        container.style.background = "#dcfce7";
+    }
+
+    container.style.padding = "15px";
+
+    container.style.borderRadius = "8px";
+
+    container.style.marginTop = "15px";
+
+    container.hidden = false;
+}
+
+
+// ==========================================
+// MODULO DE INFORMES
+// ==========================================
+
+function renderSummary(id, summary, extra = {}) {
+
+    const container = document.getElementById(id);
+
+    container.replaceChildren();
+
+    container.className = "report-summary";
+
+    const values = {
+
+        ...extra,
+
+        "Presentes": summary.present,
+
+        "Tardanzas": summary.late,
+
+        "Ausentes": summary.absent,
+
+        "Total de registros": summary.total,
+
+        "Asistencia": summary.total
+            ? `${summary.percentage}%`
+            : "Sin registros"
+    };
+
+    Object.entries(values).forEach(([label, value]) => {
+
+        const card = document.createElement("div");
+
+        card.className = "summary-card";
+
+        const title = document.createElement("span");
+
+        title.textContent = label;
+
+        const number = document.createElement("strong");
+
+        number.textContent = value;
+
+        card.appendChild(title);
+
+        card.appendChild(number);
+
+        container.appendChild(card);
+    });
+
+    container.hidden = false;
+}
+
+
+// Informe individual
+
+async function getReport(event) {
+
+    event.preventDefault();
+
+    const dni = document.getElementById("reportDni").value.trim();
+
+    const table = document.getElementById("reportTable");
+
+    const body = document.getElementById("reportBody");
+
+    body.replaceChildren();
+
+    table.hidden = true;
+
+    document.getElementById("individualSummary").hidden = true;
+
+    if (!/^\d{7,8}$/.test(dni)) {
+
+        showMessage("Ingrese un DNI válido.", false);
+
+        return;
+    }
+
+    try {
+
+        const response = await secureFetch(
+            `${API}/reports/${encodeURIComponent(dni)}`
+        );
+
+        const result = await readResponse(response);
+
+        if (!response.ok || !result.success) {
+
+            showMessage(
+                result.message || "No se pudo generar el informe.",
+                false
+            );
+
+            return;
+        }
+
+        renderSummary(
+            "individualSummary",
+            result.summary,
+            {
+                "Alumno":
+                    `${result.student.name} ${result.student.surname}`,
+
+                "DNI": result.student.dni
+            }
+        );
+
+        result.courses.forEach(course => {
+
+            appendTableRow(body, [
+
+                course.course_name,
+
+                course.division,
+
+                course.present,
+
+                course.late,
+
+                course.absent,
+
+                course.total
+                    ? `${course.percentage}%`
+                    : "Sin registros",
+
+                course.absence_limit,
+
+                course.remaining_absences,
+
+                course.absence_status
+            ]);
+        });
+
+        table.hidden = false;
+
+        showMessage("Informe generado correctamente.");
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al consultar informe: " + error.message,
+            false
+        );
+    }
+}
+
+
+// Informe general
+
+async function getGeneralReport() {
+
+    const table = document.getElementById("generalReportTable");
+
+    const body = document.getElementById("generalReportBody");
+
+    body.replaceChildren();
+
+    table.hidden = true;
+
+    document.getElementById("generalSummary").hidden = true;
+
+    try {
+
+        const result = await getData("/reports/general");
+
+        if (!result.success) {
+
+            showMessage(result.message, false);
+
+            return;
+        }
+
+        renderSummary(
+            "generalSummary",
+            result.summary,
+            {
+
+                "Alumnos inscritos": result.summary.students,
+
+                "Cursos con inscritos": result.summary.courses,
+
+                "Inscripciones en riesgo": result.summary.at_risk,
+
+                "Límite alcanzado": result.summary.limit_reached,
+
+                "Límite superado": result.summary.limit_exceeded
+            }
+        );
+
+        result.records.forEach(record => {
+
+            appendTableRow(body, [
+
+                `${record.name} ${record.surname}`,
+
+                record.dni,
+
+                record.course_name,
+
+                record.division,
+
+                record.present,
+
+                record.late,
+
+                record.absent,
+
+                record.total
+                    ? `${record.percentage}%`
+                    : "Sin registros",
+
+                record.absence_limit,
+
+                record.absence_status
+            ]);
+        });
+
+        table.hidden = false;
+
+        showMessage("Informe general generado correctamente.");
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al generar informe general: " + error.message,
+            false
+        );
+    }
+}
+
+
+// ==========================================
+// SESION Y PERMISOS DE USUARIO
+// ==========================================
+
+async function showCurrentUser() {
+
+    const adminSections = [
+
+        "studentSection",
+
+        "teacherSection",
+
+        "courseSection",
+
+        "scheduleSection",
+
+        "enrollmentSection"
+    ];
+
+    // Ocultar modulos hasta comprobar los permisos
+
+    adminSections.forEach(id => {
+
+        document.getElementById(id).hidden = true;
+    });
+
+    document.getElementById("attendanceSection").hidden = true;
+
+    document.getElementById("reportSection").hidden = true;
+
+    document.getElementById("generalReportSection").hidden = true;
+
+    try {
+
+        const user = await getData("/me");
+
+        const isAdmin = user.role === "admin";
+
+        const isTeacher = user.role === "teacher";
+
+        const role = isAdmin ? "Administrador" : "Docente";
+
+        document.getElementById("currentUser").textContent =
+            `${user.username} | ${role}`;
+
+        // Modulos exclusivos del administrador
+
+        adminSections.forEach(id => {
+
+            document.getElementById(id).hidden = !isAdmin;
+        });
+
+        // Asistencias e informes para ambos usuarios
+
+        document.getElementById("attendanceSection").hidden =
+            !(isAdmin || isTeacher);
+
+        document.getElementById("reportSection").hidden =
+            !(isAdmin || isTeacher);
+
+        document.getElementById("generalReportSection").hidden =
+            !(isAdmin || isTeacher);
+
+        // Cargar modulos administrativos
+
+        if (isAdmin) {
+
+            await loadTeachers();
+
+            await loadTeacherOptions();
+
+            await loadCourses();
+
+            await loadCourseOptions();
+
+            await loadSchedules();
+
+            await loadStudentOptions();
+
+            await loadEnrollmentCourses();
+
+            await loadEnrollments();
+        }
+
+        // Cargar cursos segun los permisos
+
+        if (isAdmin || isTeacher) {
+
+            await loadAttendanceCourses();
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al consultar usuario: " + error.message,
+            false
+        );
+    }
+}
+
+
+// Cerrar sesion
+
+async function logout() {
+
+    try {
+
+        const response = await secureFetch(`${API}/logout`, {
+
+            method: "POST"
+        });
+
+        if (response.ok) {
+
+            window.location.href = "/login";
+
+        } else {
+
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Error al cerrar sesion: " + error.message,
+            false
+        );
+    }
+}
+
+
+// ==========================================
+// EVENTOS DE LOS FORMULARIOS
+// ==========================================
+
 document.getElementById("studentForm")
     .addEventListener("submit", registerStudent);
 
@@ -639,16 +1188,30 @@ document.getElementById("courseForm")
 document.getElementById("scheduleForm")
     .addEventListener("submit", registerSchedule);
 
+document.getElementById("enrollmentForm")
+    .addEventListener("submit", registerEnrollment);
+
+document.getElementById("enrollmentStudent")
+    .addEventListener("change", updateEnrollmentButton);
+
+document.getElementById("enrollmentCourse")
+    .addEventListener("change", updateEnrollmentButton);
+
 document.getElementById("attendanceForm")
     .addEventListener("submit", registerAttendance);
 
 document.getElementById("reportForm")
     .addEventListener("submit", getReport);
 
+document.getElementById("generalReportButton")
+    .addEventListener("click", getGeneralReport);
+
 document.getElementById("logoutButton")
     .addEventListener("click", logout);
 
 
-// Inicializar sistema
-showCurrentUser();
+// ==========================================
+// INICIALIZACION DEL SISTEMA
+// ==========================================
 
+showCurrentUser();

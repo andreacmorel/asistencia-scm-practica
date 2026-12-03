@@ -1,10 +1,14 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Sistema de Asistencia</title>
+
     <link rel="stylesheet" href="/assets/styles.css">
 </head>
 
@@ -17,20 +21,40 @@
 
     <main>
 
+        <!-- Barra de usuario -->
+
+        <div class="user-bar">
+
+            <span id="currentUser"></span>
+
+            <button id="logoutButton"
+                    class="logout-button"
+                    type="button">
+                Cerrar sesión
+            </button>
+
+        </div>
+
+        <!-- Mensajes del sistema -->
+
         <div id="message" class="message" hidden></div>
 
-        <section>
+
+        <!-- REGISTRO DE ALUMNOS -->
+
+        <section id="studentSection">
+
             <h2>Registrar alumno</h2>
 
             <form id="studentForm">
 
-                <label>Nombre</label>
+                <label for="name">Nombre</label>
                 <input type="text" id="name" required>
 
-                <label>Apellido</label>
+                <label for="surname">Apellido</label>
                 <input type="text" id="surname" required>
 
-                <label>DNI</label>
+                <label for="studentDni">DNI</label>
                 <input type="text" id="studentDni" required>
 
                 <button type="submit">
@@ -38,246 +62,412 @@
                 </button>
 
             </form>
+
         </section>
 
 
-    <section id="teacherSection">
+        <!-- REGISTRO DE DOCENTES -->
 
-        <h2>Registrar docente</h2>
+        <section id="teacherSection">
 
-        <form id="teacherForm">
+            <h2>Registrar docente</h2>
 
-            <label for="teacherName">Nombre</label>
-            <input type="text" id="teacherName" required>
+            <form id="teacherForm">
 
-            <label for="teacherSurname">Apellido</label>
-            <input type="text" id="teacherSurname" required>
+                <label for="teacherName">Nombre</label>
+                <input type="text" id="teacherName" required>
 
-            <label for="teacherDni">DNI</label>
-            <input type="text" id="teacherDni" required>
+                <label for="teacherSurname">Apellido</label>
+                <input type="text" id="teacherSurname" required>
 
-            <label for="teacherUsername">Nombre de usuario</label>
-            <input type="text" id="teacherUsername" required>
+                <label for="teacherDni">DNI</label>
+                <input type="text" id="teacherDni" required>
 
-            <label for="teacherPassword">Contraseña</label>
-            <input type="password"
-                id="teacherPassword"
-                minlength="8"
-                autocomplete="new-password"
-                required>
+                <label for="teacherUsername">
+                    Nombre de usuario
+                </label>
 
-            <button type="submit">Registrar docente</button>
+                <input type="text"
+                       id="teacherUsername"
+                       required>
 
-        </form>
+                <label for="teacherPassword">Contraseña</label>
 
-        <h3>Docentes registrados</h3>
-
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Apellido</th>
-                        <th>DNI</th>
-                        <th>Usuario</th>
-                    </tr>
-                </thead>
-
-                <tbody id="teacherBody"></tbody>
-            </table>
-        </div>
-
-    </section>
-
-
-    <section id="courseSection">
-
-        <h2>Registrar curso</h2>
-
-        <form id="courseForm">
-
-            <label for="courseName">Nombre del curso</label>
-            <input type="text"
-                id="courseName"
-                placeholder="Ej: Programación III"
-                required>
-
-            <label for="courseDivision">División</label>
-            <input type="text"
-                id="courseDivision"
-                placeholder="Ej: A"
-                required>
-
-            <label for="courseTeacher">Docente responsable</label>
-            <select id="courseTeacher" required>
-                <option value="">Seleccione un docente</option>
-            </select>
-
-            <label for="absenceLimit">Límite de faltas</label>
-            <input type="number"
-                id="absenceLimit"
-                min="1"
-                step="1"
-                value="5"
-                required>
-
-            <button type="submit">
-                Registrar curso
-            </button>
-
-        </form>
-
-        <h3>Cursos registrados</h3>
-
-        <div class="table-container">
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Curso</th>
-                        <th>División</th>
-                        <th>Docente</th>
-                        <th>Límite de faltas</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-
-                <tbody id="courseBody"></tbody>
-            </table>
-
-        </div>
-
-    </section>
-
-
-    <section id="scheduleSection" hidden>
-
-        <h2>Registrar horario</h2>
-
-        <form id="scheduleForm">
-
-            <label for="scheduleCourse">Curso</label>
-            <select id="scheduleCourse" required>
-                <option value="">Seleccione un curso</option>
-            </select>
-
-            <label for="scheduleDay">Día de la semana</label>
-            <select id="scheduleDay" required>
-                <option value="">Seleccione un día</option>
-                <option value="Lunes">Lunes</option>
-                <option value="Martes">Martes</option>
-                <option value="Miercoles">Miércoles</option>
-                <option value="Jueves">Jueves</option>
-                <option value="Viernes">Viernes</option>
-                <option value="Sabado">Sábado</option>
-                <option value="Domingo">Domingo</option>
-            </select>
-
-            <label for="startTime">Hora de entrada</label>
-            <input type="time" id="startTime" required>
-
-            <label for="endTime">Hora de salida</label>
-            <input type="time" id="endTime" required>
-
-            <button type="submit" disabled>
-                Registrar horario
-            </button>
-
-        </form>
-
-        <h3>Horarios registrados</h3>
-
-        <div class="table-container">
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Curso</th>
-                        <th>División</th>
-                        <th>Docente</th>
-                        <th>Día</th>
-                        <th>Entrada</th>
-                        <th>Salida</th>
-                    </tr>
-                </thead>
-
-                <tbody id="scheduleBody"></tbody>
-            </table>
-
-        </div>
-
-    </section>
-
-        <section>
-            <h2>Registrar asistencia</h2>
-
-            <form id="attendanceForm">
-
-                <label>DNI del alumno</label>
-                <input type="text" id="attendanceDni" required>
-
-                <label>Estado</label>
-
-                <select id="status">
-                    <option value="Presente">Presente</option>
-                    <option value="Tardanza">Tardanza</option>
-                    <option value="Ausente">Ausente</option>
-                </select>
+                <input type="password"
+                       id="teacherPassword"
+                       minlength="8"
+                       autocomplete="new-password"
+                       required>
 
                 <button type="submit">
-                    Guardar asistencia
+                    Registrar docente
                 </button>
 
             </form>
-        </section>
 
-        <section>
-            <h2>Informe individual</h2>
-
-            <form id="reportForm">
-
-                <label>DNI del alumno</label>
-                <input type="text" id="reportDni" required>
-
-                <button type="submit">
-                    Consultar informe
-                </button>
-
-            </form>
+            <h3>Docentes registrados</h3>
 
             <div class="table-container">
 
-                <table id="reportTable" hidden>
-
+                <table>
                     <thead>
                         <tr>
-                            <th>Alumno</th>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
                             <th>DNI</th>
-                            <th>Fecha</th>
-                            <th>Hora</th>
-                            <th>Estado</th>
+                            <th>Usuario</th>
                         </tr>
                     </thead>
 
-                    <tbody id="reportBody"></tbody>
-
+                    <tbody id="teacherBody"></tbody>
                 </table>
 
             </div>
 
         </section>
 
-    </main>
 
-    <div class="user-bar">
+        <!-- REGISTRO DE CURSOS -->
 
-        <span id="currentUser"></span>
+        <section id="courseSection">
 
-        <button id="logoutButton" class="logout-button">
-            Cerrar sesión
+            <h2>Registrar curso</h2>
+
+            <form id="courseForm">
+
+                <label for="courseName">Nombre del curso</label>
+
+                <input type="text"
+                       id="courseName"
+                       placeholder="Ej: Programación III"
+                       required>
+
+                <label for="courseDivision">División</label>
+
+                <input type="text"
+                       id="courseDivision"
+                       placeholder="Ej: A"
+                       required>
+
+                <label for="courseTeacher">
+                    Docente responsable
+                </label>
+
+                <select id="courseTeacher" required>
+                    <option value="">
+                        Seleccione un docente
+                    </option>
+                </select>
+
+                <label for="absenceLimit">Límite de faltas</label>
+
+                <input type="number"
+                       id="absenceLimit"
+                       min="1"
+                       step="1"
+                       value="5"
+                       required>
+
+                <button type="submit">
+                    Registrar curso
+                </button>
+
+            </form>
+
+            <h3>Cursos registrados</h3>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Curso</th>
+                            <th>División</th>
+                            <th>Docente</th>
+                            <th>Límite de faltas</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="courseBody"></tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- REGISTRO DE HORARIOS -->
+
+        <section id="scheduleSection" hidden>
+
+            <h2>Registrar horario</h2>
+
+            <form id="scheduleForm">
+
+                <label for="scheduleCourse">Curso</label>
+
+                <select id="scheduleCourse" required>
+                    <option value="">
+                        Seleccione un curso
+                    </option>
+                </select>
+
+                <label for="scheduleDay">Día de la semana</label>
+
+                <select id="scheduleDay" required>
+
+                    <option value="">Seleccione un día</option>
+                    <option value="Lunes">Lunes</option>
+                    <option value="Martes">Martes</option>
+                    <option value="Miercoles">Miércoles</option>
+                    <option value="Jueves">Jueves</option>
+                    <option value="Viernes">Viernes</option>
+                    <option value="Sabado">Sábado</option>
+                    <option value="Domingo">Domingo</option>
+
+                </select>
+
+                <label for="startTime">Hora de entrada</label>
+                <input type="time" id="startTime" required>
+
+                <label for="endTime">Hora de salida</label>
+                <input type="time" id="endTime" required>
+
+                <button type="submit" disabled>
+                    Registrar horario
+                </button>
+
+            </form>
+
+            <h3>Horarios registrados</h3>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Curso</th>
+                            <th>División</th>
+                            <th>Docente</th>
+                            <th>Día</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="scheduleBody"></tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- INSCRIPCIONES -->
+
+        <section id="enrollmentSection" hidden>
+
+            <h2>Inscribir alumno a un curso</h2>
+
+            <form id="enrollmentForm">
+
+                <label for="enrollmentStudent">Alumno</label>
+
+                <select id="enrollmentStudent" required>
+                    <option value="">
+                        Seleccione un alumno
+                    </option>
+                </select>
+
+                <label for="enrollmentCourse">Curso</label>
+
+                <select id="enrollmentCourse" required>
+                    <option value="">
+                        Seleccione un curso
+                    </option>
+                </select>
+
+                <button type="submit" disabled>
+                    Inscribir alumno
+                </button>
+
+            </form>
+
+            <h3>Inscripciones registradas</h3>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Alumno</th>
+                            <th>DNI</th>
+                            <th>Curso</th>
+                            <th>División</th>
+                            <th>Fecha de inscripción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="enrollmentBody"></tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- REGISTRO DE ASISTENCIAS -->
+
+        <section id="attendanceSection" hidden>
+
+            <h2>Registrar asistencia</h2>
+
+            <form id="attendanceForm">
+
+                <label for="attendanceCourse">Curso</label>
+
+                <select id="attendanceCourse" required>
+                    <option value="">
+                        Seleccione un curso
+                    </option>
+                </select>
+
+                <label for="attendanceDni">DNI del alumno</label>
+
+                <input type="text"
+                       id="attendanceDni"
+                       placeholder="Ingrese el DNI"
+                       required>
+
+                <label for="status">Estado de asistencia</label>
+
+                <select id="status" required>
+
+                    <option value="Presente">Presente</option>
+                    <option value="Tardanza">Tardanza</option>
+                    <option value="Ausente">Ausente</option>
+
+                </select>
+
+                <button type="submit" disabled>
+                    Registrar asistencia
+                </button>
+
+            </form>
+
+
+            <!-- Control del limite de faltas -->
+
+            <div id="absenceResult" hidden>
+
+                <h3>Control de faltas</h3>
+
+                <p id="absenceCount"></p>
+
+                <p id="absenceStatus"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- INFORME INDIVIDUAL -->
+
+    
+<!-- INFORME INDIVIDUAL -->
+
+<section id="reportSection" hidden>
+
+    <h2>Informe individual</h2>
+
+    <form id="reportForm">
+
+        <label for="reportDni">DNI del alumno</label>
+
+        <input type="text"
+               id="reportDni"
+               placeholder="Ingrese el DNI"
+               required>
+
+        <button type="submit">
+            Consultar informe
         </button>
 
+    </form>
+
+    <div id="individualSummary" hidden></div>
+
+    <div class="table-container">
+
+        <table id="reportTable" hidden>
+
+            <thead>
+                <tr>
+                    <th>Curso</th>
+                    <th>División</th>
+                    <th>Presentes</th>
+                    <th>Tardanzas</th>
+                    <th>Ausentes</th>
+                    <th>Asistencia %</th>
+                    <th>Límite</th>
+                    <th>Faltas restantes</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody id="reportBody"></tbody>
+
+        </table>
+
     </div>
+
+</section>
+
+
+<!-- INFORME GENERAL -->
+
+<section id="generalReportSection" hidden>
+
+    <h2>Informe general de asistencias</h2>
+
+    <button type="button" id="generalReportButton">
+        Generar informe general
+    </button>
+
+    <div id="generalSummary" hidden></div>
+
+    <div class="table-container">
+
+        <table id="generalReportTable" hidden>
+
+            <thead>
+                <tr>
+                    <th>Alumno</th>
+                    <th>DNI</th>
+                    <th>Curso</th>
+                    <th>División</th>
+                    <th>Presentes</th>
+                    <th>Tardanzas</th>
+                    <th>Ausentes</th>
+                    <th>Asistencia %</th>
+                    <th>Límite</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody id="generalReportBody"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+    </main>
+
+
+    <!-- Pie de pagina -->
 
     <footer>
         Sistema de Asistencia - SCM
@@ -286,4 +476,5 @@
     <script src="/assets/app.js"></script>
 
 </body>
+
 </html>

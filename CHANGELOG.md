@@ -7,7 +7,8 @@
 - Registro y listado de horarios.
 - Validacion de superposicion de horarios.
 - Selectores dinamicos de docentes y cursos.
-- Control de permisos administrativos.
+- Control de permisos administrativos.git add backend frontend CHANGELOG.md
+
 
 ## [2.1.0]
 
