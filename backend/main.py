@@ -1,4 +1,4 @@
-
+import re
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -29,14 +29,39 @@ def index():
 @app.route("/api/students", methods=["POST"])
 def register_student():
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "Datos invalidos."
+        }), 400
+
+    name = str(data.get("name") or "").strip()
+    surname = str(data.get("surname") or "").strip()
+    dni = str(data.get("dni") or "").strip()
+
+    # Validar campos obligatorios
+    if not name or not surname:
+        return jsonify({
+            "success": False,
+            "message": "Debe completar todos los campos."
+        }), 400
+
+    # Validar formato del DNI
+    if not re.fullmatch(r"[0-9]{7,8}", dni):
+        return jsonify({
+            "success": False,
+            "message": "El DNI debe contener 7 u 8 digitos."
+        }), 400
+
     connection = get_connection()
 
     try:
         connection.execute(
             "INSERT INTO students (name, surname, dni) "
             "VALUES (?, ?, ?)",
-            (data["name"], data["surname"], data["dni"])
+            (name, surname, dni)
         )
 
         connection.commit()
@@ -47,14 +72,14 @@ def register_student():
         })
 
     except sqlite3.IntegrityError:
-
         return jsonify({
             "success": False,
             "message": "El DNI ya se encuentra registrado."
-        })
+        }), 409
 
     finally:
         connection.close()
+
 
 
 # Registrar asistencia
