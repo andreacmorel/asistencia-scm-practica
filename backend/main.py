@@ -2,6 +2,7 @@
 import os
 import sqlite3
 from pathlib import Path
+from backend.teachers import register_teacher, get_teachers
 
 import click
 from dotenv import load_dotenv
@@ -221,6 +222,24 @@ def create_admin(username, password):
 
     except ValueError as error:
         click.echo(str(error))
+
+
+
+# Registrar docente
+@app.route("/api/teachers", methods=["POST"])
+@role_required("admin")
+def teachers():
+    data = request.get_json(silent=True)
+    result, status = register_teacher(data)
+
+    return jsonify(result), status
+
+
+# Listar docentes
+@app.route("/api/teachers", methods=["GET"])
+@role_required("admin")
+def teachers_list():
+    return jsonify(get_teachers())
 
 
 if __name__ == "__main__":

@@ -49,5 +49,17 @@ def init_database():
         )
     """)
 
+    # Tabla de docentes
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS teachers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            surname TEXT NOT NULL,
+            dni TEXT UNIQUE NOT NULL,
+            user_id INTEGER UNIQUE NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
+
     connection.commit()
     connection.close()

@@ -1,3 +1,17 @@
+## [2.1.0]
+
+### Agregado
+- Registro y listado de docentes.
+- Creacion automatica de cuentas de usuario.
+- Relacion entre docentes y usuarios.
+- Validacion de DNI y contraseñas.
+- Control de permisos administrativos.
+
+### Corregido
+- Rutas del modulo de docentes.
+- Manejo de errores en JavaScript.
+- Proteccion CSRF en el registro de asistencias.
+
 ## [1.0.3]
 
 ### Modificado

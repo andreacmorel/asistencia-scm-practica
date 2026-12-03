@@ -40,6 +40,56 @@
             </form>
         </section>
 
+
+    <section id="teacherSection">
+
+        <h2>Registrar docente</h2>
+
+        <form id="teacherForm">
+
+            <label for="teacherName">Nombre</label>
+            <input type="text" id="teacherName" required>
+
+            <label for="teacherSurname">Apellido</label>
+            <input type="text" id="teacherSurname" required>
+
+            <label for="teacherDni">DNI</label>
+            <input type="text" id="teacherDni" required>
+
+            <label for="teacherUsername">Nombre de usuario</label>
+            <input type="text" id="teacherUsername" required>
+
+            <label for="teacherPassword">Contraseña</label>
+            <input type="password"
+                id="teacherPassword"
+                minlength="8"
+                autocomplete="new-password"
+                required>
+
+            <button type="submit">Registrar docente</button>
+
+        </form>
+
+        <h3>Docentes registrados</h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>DNI</th>
+                        <th>Usuario</th>
+                    </tr>
+                </thead>
+
+                <tbody id="teacherBody"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+
         <section>
             <h2>Registrar asistencia</h2>
 
