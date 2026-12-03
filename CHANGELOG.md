@@ -1,4 +1,29 @@
+## [1.0.3]
 
+### Modificado
+
+- Creacion del archivo backend/functions.py.
+- Separacion de la logica de negocio.
+- Creacion de funciones reutilizables.
+- Simplificacion de los endpoints en main.py.
+- Conservacion de las funcionalidades existentes.
+
+
+## [1.0.2]
+
+### Corregido
+
+- Control de asistencias duplicadas.
+- Validación de asistencia por alumno y fecha.
+- Prevención de registros contradictorios.
+- Mejora de la fiabilidad e integridad de los datos.
+
+### Calidad del software
+
+- Mejora de la mantenibilidad.
+- Mejora de la modularidad.
+- Mejora de la legibilidad del codigo.
+- Mayor facilidad para realizar pruebas unitarias.
 # Changelog
 
 Registro de modificaciones del sistema de asistencia.
