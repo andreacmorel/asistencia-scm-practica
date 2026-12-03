@@ -216,3 +216,47 @@ footer {
         padding: 10px;
     }
 }
+
+/* Inicio de sesion */
+
+.login-card {
+    max-width: 420px;
+    margin: 50px auto;
+    padding: 35px;
+}
+
+.login-card h2 {
+    text-align: center;
+    font-size: 26px;
+}
+
+.login-card p {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.login-card button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.user-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.logout-button {
+    background: #dc2626;
+    margin: 0;
+}
+
+.logout-button:hover {
+    background: #991b1b;
+}

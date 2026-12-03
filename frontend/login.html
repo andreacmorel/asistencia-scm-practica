@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión - SCM</title>
+
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Sistema de Asistencia</h1>
+        <p>Gestión y control académico</p>
+    </header>
+
+    <main>
+
+        <section class="login-card">
+
+            <h2>Iniciar sesión</h2>
+
+            <p>Ingresá tus credenciales para continuar.</p>
+
+            <div id="message" class="message" hidden></div>
+
+            <form id="loginForm">
+
+                <label for="username">Usuario</label>
+
+                <input type="text"
+                       id="username"
+                       placeholder="Ingrese su usuario"
+                       autocomplete="username"
+                       required>
+
+                <label for="password">Contraseña</label>
+
+                <input type="password"
+                       id="password"
+                       placeholder="Ingrese su contraseña"
+                       autocomplete="current-password"
+                       required>
+
+                <button type="submit">
+                    Ingresar
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Sistema de Asistencia - SCM
+    </footer>
+
+    <script src="/assets/login.js"></script>
+
+</body>
+</html>

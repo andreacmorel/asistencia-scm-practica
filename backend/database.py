@@ -16,6 +16,18 @@ def get_connection():
 def init_database():
     connection = get_connection()
 
+    # Tabla de usuarios
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL,
+            CHECK (role IN ('admin', 'teacher'))
+        )
+    """)
+
+    # Tabla de alumnos
     connection.execute("""
         CREATE TABLE IF NOT EXISTS students (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,6 +37,7 @@ def init_database():
         )
     """)
 
+    # Tabla de asistencias
     connection.execute("""
         CREATE TABLE IF NOT EXISTS attendance (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

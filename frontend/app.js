@@ -1,3 +1,26 @@
+async function secureFetch(url, options = {}) {
+
+    const method = (options.method || "GET").toUpperCase();
+
+    if (method !== "GET" && method !== "HEAD") {
+        const response = await fetch("/api/csrf");
+        const token = await response.json();
+
+        options.headers = {
+            ...options.headers,
+            "X-CSRFToken": token.csrf_token
+        };
+    }
+
+    const response = await fetch(url, options);
+
+    if (response.status === 401) {
+        window.location.href = "/login";
+        throw new Error("Sesion finalizada");
+    }
+
+    return response;
+}
 
 const API = "/api";
 
@@ -23,7 +46,7 @@ async function registerStudent(event) {
     };
 
     try {
-        const response = await fetch(`${API}/students`, {
+        const response = await secureFetch(`${API}/students`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -149,3 +172,43 @@ document.getElementById("attendanceForm")
 
 document.getElementById("reportForm")
     .addEventListener("submit", getReport);
+
+
+// Mostrar usuario actual
+async function showCurrentUser() {
+
+    const response = await secureFetch("/api/me");
+    const user = await response.json();
+
+    const role = user.role === "admin"
+        ? "Administrador"
+        : "Docente";
+
+    document.getElementById("currentUser").textContent =
+        `${user.username} | ${role}`;
+
+    if (user.role !== "admin") {
+        ["studentForm", "attendanceForm", "reportForm"]
+            .forEach(id => {
+                document.getElementById(id).closest("section")
+                    .hidden = true;
+            });
+    }
+}
+
+
+// Cerrar sesion
+document.getElementById("logoutButton")
+    .addEventListener("click", async function () {
+
+        const response = await secureFetch("/api/logout", {
+            method: "POST"
+        });
+
+        if (response.ok) {
+            window.location.href = "/login";
+        }
+    });
+
+
+showCurrentUser();
