@@ -1,3 +1,14 @@
+## [2.2.0]
+
+### Agregado
+- Registro y listado de cursos.
+- Asignacion de docentes a cursos.
+- Configuracion del limite de faltas.
+- Registro y listado de horarios.
+- Validacion de superposicion de horarios.
+- Selectores dinamicos de docentes y cursos.
+- Control de permisos administrativos.
+
 ## [2.1.0]
 
 ### Agregado

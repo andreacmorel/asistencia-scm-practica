@@ -90,6 +90,124 @@
     </section>
 
 
+    <section id="courseSection">
+
+        <h2>Registrar curso</h2>
+
+        <form id="courseForm">
+
+            <label for="courseName">Nombre del curso</label>
+            <input type="text"
+                id="courseName"
+                placeholder="Ej: Programación III"
+                required>
+
+            <label for="courseDivision">División</label>
+            <input type="text"
+                id="courseDivision"
+                placeholder="Ej: A"
+                required>
+
+            <label for="courseTeacher">Docente responsable</label>
+            <select id="courseTeacher" required>
+                <option value="">Seleccione un docente</option>
+            </select>
+
+            <label for="absenceLimit">Límite de faltas</label>
+            <input type="number"
+                id="absenceLimit"
+                min="1"
+                step="1"
+                value="5"
+                required>
+
+            <button type="submit">
+                Registrar curso
+            </button>
+
+        </form>
+
+        <h3>Cursos registrados</h3>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Curso</th>
+                        <th>División</th>
+                        <th>Docente</th>
+                        <th>Límite de faltas</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody id="courseBody"></tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <section id="scheduleSection" hidden>
+
+        <h2>Registrar horario</h2>
+
+        <form id="scheduleForm">
+
+            <label for="scheduleCourse">Curso</label>
+            <select id="scheduleCourse" required>
+                <option value="">Seleccione un curso</option>
+            </select>
+
+            <label for="scheduleDay">Día de la semana</label>
+            <select id="scheduleDay" required>
+                <option value="">Seleccione un día</option>
+                <option value="Lunes">Lunes</option>
+                <option value="Martes">Martes</option>
+                <option value="Miercoles">Miércoles</option>
+                <option value="Jueves">Jueves</option>
+                <option value="Viernes">Viernes</option>
+                <option value="Sabado">Sábado</option>
+                <option value="Domingo">Domingo</option>
+            </select>
+
+            <label for="startTime">Hora de entrada</label>
+            <input type="time" id="startTime" required>
+
+            <label for="endTime">Hora de salida</label>
+            <input type="time" id="endTime" required>
+
+            <button type="submit" disabled>
+                Registrar horario
+            </button>
+
+        </form>
+
+        <h3>Horarios registrados</h3>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Curso</th>
+                        <th>División</th>
+                        <th>Docente</th>
+                        <th>Día</th>
+                        <th>Entrada</th>
+                        <th>Salida</th>
+                    </tr>
+                </thead>
+
+                <tbody id="scheduleBody"></tbody>
+            </table>
+
+        </div>
+
+    </section>
+
         <section>
             <h2>Registrar asistencia</h2>
 

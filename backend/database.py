@@ -61,5 +61,46 @@ def init_database():
         )
     """)
 
+
+    # Tabla de cursos
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS courses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            division TEXT NOT NULL,
+            teacher_id INTEGER NOT NULL,
+            absence_limit INTEGER NOT NULL DEFAULT 5,
+            active INTEGER NOT NULL DEFAULT 1,
+            CHECK (absence_limit > 0),
+            CHECK (active IN (0, 1)),
+            UNIQUE (name, division),
+            FOREIGN KEY (teacher_id) REFERENCES teachers(id)
+        )
+    """)
+
+  
+    # Tabla de horarios
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS schedules (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            course_id INTEGER NOT NULL,
+            day TEXT NOT NULL,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            CHECK (day IN (
+                'Lunes',
+                'Martes',
+                'Miercoles',
+                'Jueves',
+                'Viernes',
+                'Sabado',
+                'Domingo'
+            )),
+            CHECK (start_time < end_time),
+            UNIQUE (course_id, day, start_time),
+            FOREIGN KEY (course_id) REFERENCES courses(id)
+        )
+    """)
+
     connection.commit()
     connection.close()

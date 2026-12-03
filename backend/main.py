@@ -3,6 +3,8 @@ import os
 import sqlite3
 from pathlib import Path
 from backend.teachers import register_teacher, get_teachers
+from backend.courses import register_course, get_courses
+from backend.schedules import register_schedule, get_schedules
 
 import click
 from dotenv import load_dotenv
@@ -240,6 +242,41 @@ def teachers():
 @role_required("admin")
 def teachers_list():
     return jsonify(get_teachers())
+
+
+
+# Registrar curso
+@app.route("/api/courses", methods=["POST"])
+@role_required("admin")
+def courses():
+    data = request.get_json(silent=True)
+    result, status = register_course(data)
+
+    return jsonify(result), status
+
+
+# Listar cursos
+@app.route("/api/courses", methods=["GET"])
+@role_required("admin")
+def courses_list():
+    return jsonify(get_courses())
+
+
+# Registrar horario
+@app.route("/api/schedules", methods=["POST"])
+@role_required("admin")
+def schedules():
+    data = request.get_json(silent=True)
+    result, status = register_schedule(data)
+
+    return jsonify(result), status
+
+
+# Listar horarios
+@app.route("/api/schedules", methods=["GET"])
+@role_required("admin")
+def schedules_list():
+    return jsonify(get_schedules())
 
 
 if __name__ == "__main__":
