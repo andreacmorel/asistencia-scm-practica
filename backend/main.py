@@ -82,34 +82,49 @@ def register_student():
 
 
 
-# Registrar asistencia
 @app.route("/api/attendance", methods=["POST"])
 def register_attendance():
 
     data = request.get_json()
+    dni = data["dni"].strip()
+    status = data["status"]
+
     connection = get_connection()
 
     try:
         student = connection.execute(
             "SELECT id FROM students WHERE dni = ?",
-            (data["dni"],)
+            (dni,)
         ).fetchone()
 
         if student is None:
-
             return jsonify({
                 "success": False,
                 "message": "Alumno no encontrado."
-            })
+            }), 404
 
         date = datetime.now().strftime("%Y-%m-%d")
         time = datetime.now().strftime("%H:%M:%S")
 
+        # Verificar si ya tiene asistencia registrada
+        existing = connection.execute(
+            "SELECT id FROM attendance "
+            "WHERE student_id = ? AND date = ?",
+            (student["id"], date)
+        ).fetchone()
+
+        if existing:
+            return jsonify({
+                "success": False,
+                "message": "El alumno ya tiene asistencia registrada hoy."
+            }), 409
+
+        # Registrar asistencia
         connection.execute(
             "INSERT INTO attendance "
             "(student_id, date, time, status) "
             "VALUES (?, ?, ?, ?)",
-            (student["id"], date, time, data["status"])
+            (student["id"], date, time, status)
         )
 
         connection.commit()
@@ -121,7 +136,6 @@ def register_attendance():
 
     finally:
         connection.close()
-
 
 # Consultar informe individual
 @app.route("/api/reports/<dni>", methods=["GET"])
