@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Asistencia</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Sistema de Asistencia</h1>
+        <p>Gestión y control académico</p>
+    </header>
+
+    <main>
+
+        <div id="message" class="message" hidden></div>
+
+        <section>
+            <h2>Registrar alumno</h2>
+
+            <form id="studentForm">
+
+                <label>Nombre</label>
+                <input type="text" id="name" required>
+
+                <label>Apellido</label>
+                <input type="text" id="surname" required>
+
+                <label>DNI</label>
+                <input type="text" id="studentDni" required>
+
+                <button type="submit">
+                    Registrar alumno
+                </button>
+
+            </form>
+        </section>
+
+        <section>
+            <h2>Registrar asistencia</h2>
+
+            <form id="attendanceForm">
+
+                <label>DNI del alumno</label>
+                <input type="text" id="attendanceDni" required>
+
+                <label>Estado</label>
+
+                <select id="status">
+                    <option value="Presente">Presente</option>
+                    <option value="Tardanza">Tardanza</option>
+                    <option value="Ausente">Ausente</option>
+                </select>
+
+                <button type="submit">
+                    Guardar asistencia
+                </button>
+
+            </form>
+        </section>
+
+        <section>
+            <h2>Informe individual</h2>
+
+            <form id="reportForm">
+
+                <label>DNI del alumno</label>
+                <input type="text" id="reportDni" required>
+
+                <button type="submit">
+                    Consultar informe
+                </button>
+
+            </form>
+
+            <div class="table-container">
+
+                <table id="reportTable" hidden>
+
+                    <thead>
+                        <tr>
+                            <th>Alumno</th>
+                            <th>DNI</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reportBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Sistema de Asistencia - SCM
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
